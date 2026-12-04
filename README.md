@@ -46,11 +46,13 @@ Starts a workflow on subscribed webhook events (order created/sent/refunded, gif
 
 ## Development
 ```bash
-npm install
-npm run build
-npm run lint
-npm test
+pnpm install
+pnpm build
+pnpm lint
+pnpm test
 ```
+
+The repo pins pnpm through `packageManager` in `package.json`; pnpm switches to that version on its own.
 
 ## Releasing (maintainers)
 

@@ -1,0 +1,5 @@
+allowBuilds:
+  # Native sandbox pulled in by n8n-workflow; not needed to build, lint or test this node.
+  isolated-vm: false
+  # Its only lifecycle script is `npx only-allow pnpm`.
+  eslint-plugin-n8n-nodes-base: false

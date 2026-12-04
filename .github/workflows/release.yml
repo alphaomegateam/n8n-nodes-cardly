@@ -19,23 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6   # version comes from packageManager in package.json
+
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
-          package-manager-cache: false
+          package-manager-cache: false   # no cache on the publish job
 
-      - run: npm ci
-
-      - name: Assert npm >= 11.5.1 (trusted publishing floor)
-        run: |
-          npm_ver="$(npm --version)"
-          req="11.5.1"
-          if [ "$(printf '%s\n%s\n' "$req" "$npm_ver" | sort -V | head -n1)" != "$req" ]; then
-            echo "npm $npm_ver is below the required $req for trusted publishing" >&2
-            exit 1
-          fi
-          echo "npm $npm_ver satisfies the >= $req floor"
+      - run: pnpm install --frozen-lockfile
 
       - name: Verify tag matches package.json version
         run: |
@@ -47,6 +39,9 @@ jobs:
           fi
           echo "Tag matches package.json version $pkg"
 
-      - run: npm test
+      - run: pnpm test
 
-      - run: npm publish
+      # pnpm publish does the OIDC trusted-publishing exchange itself and attaches
+      # provenance. prepublishOnly (build + prepublish lint) runs first.
+      # --no-git-checks: the job runs on a tag checkout, not on main.
+      - run: pnpm publish --no-git-checks
